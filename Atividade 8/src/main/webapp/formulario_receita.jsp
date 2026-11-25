@@ -27,22 +27,22 @@
 
             switch (tipoSelect) {
                 case "Costura":
-                    img = "../img/assets/craftwork_images/tailoring.png";
+                    img = "../assets/img/craftwork_images/tailoring.png";
                     break;
                 case "Crochê":
-                    img = "../img/assets/craftwork_images/crochet.png";
+                    img = "../assets/img/craftwork_images/crochet.png";
                     break;
                 case "Tricô":
-                    img = "../img/assets/craftwork_images/knitting.png";
+                    img = "../assets/img/craftwork_images/knitting.png";
                     break;
                 case "Bordado":
-                    img = "../img/assets/craftwork_images/other.png";
+                    img = "../assets/img/craftwork_images/other.png";
                     break;
                 case "Cerâmica":
-                    img = "../img/assets/craftwork_images/ceramics.png";
+                    img = "../assets/img/craftwork_images/ceramics.png";
                     break;
                 default:
-                    img = "../img/assets/craftwork_images/other.png";
+                    img = "../assets/img/craftwork_images/other.png";
             }
 
 
