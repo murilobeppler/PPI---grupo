@@ -702,4 +702,19 @@ body:has(.cadastro-container) {
     .admin-boas-vindas h1 {
         font-size: 25px;
     }
+
+    .filtro-visao a {
+        display: inline-block;
+        margin: 0 6px 15px 0;
+        padding: 6px 14px;
+        border: 1px solid #5944a0;
+        border-radius: 20px;
+        color: #c4bdd8;
+        text-decoration: none;
+    }
+
+    .filtro-visao a.filtro-ativo {
+        background: #5944a0;
+        color: #fff;
+    }
 }
