@@ -34,17 +34,15 @@ public class CadastrarLojaServlet extends HttpServlet {
             Loja novaLoja = new Loja();
             HttpSession sessao = request.getSession(false);
 
-int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
+            int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
 
-boolean admin = "ADMIN".equals(
-        sessao.getAttribute("usuarioTipo"));
+            boolean admin = "ADMIN".equals(sessao.getAttribute("usuarioTipo"));
 
-if (admin) {
-    novaLoja.setUsuarioId(
-            Integer.parseInt(request.getParameter("usuario_id")));
-} else {
-    novaLoja.setUsuarioId(usuarioLogado);
-}
+            if (admin) {
+                novaLoja.setUsuarioId(Integer.parseInt(request.getParameter("usuario_id")));
+            } else {
+                novaLoja.setUsuarioId(usuarioLogado);
+            }
             novaLoja.setNome(request.getParameter("nome"));
             novaLoja.setDescricao(request.getParameter("descricao"));
 
