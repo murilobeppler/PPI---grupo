@@ -168,7 +168,8 @@ hr {
     text-decoration: underline;
 }
 
-.login-container .login-erro {
+.login-container .login-erro,
+.perfil-container .login-erro {
     padding: 10px;
     border: 1px solid #ff647c;
     border-radius: 8px;
