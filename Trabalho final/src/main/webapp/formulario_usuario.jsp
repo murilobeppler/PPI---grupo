@@ -12,6 +12,22 @@
   <body>
     <jsp:include page="header.jsp" />
 
+      <div class="perfil-container">
+        <% if ("true".equals(request.getParameter("alterada"))) { %>
+          <p class="perfil-sucesso">Usuário alterado com sucesso!</p>
+        <% } %>
+        <% if ("true".equals(request.getParameter("removida"))) { %>
+          <p class="perfil-sucesso">Usuário removido com sucesso!</p>
+        <% } %>
+        <% if ("naoencontrado".equals(request.getParameter("erro"))) { %>
+          <p class="login-erro">Nenhum usuário encontrado com esse ID.</p>
+        <% } else if ("senha".equals(request.getParameter("erro"))) { %>
+          <p class="login-erro">A nova senha deve ter pelo menos 8 caracteres.</p>
+        <% } else if (request.getParameter("erro") != null) { %>
+          <p class="login-erro">Não foi possível realizar a operação.</p>
+        <% } %>
+      </div>
+
   <form action="CadastrarUsuario" method="post" enctype="multipart/form-data">
     <fieldset>
       <legend>Cadastro de Usuário</legend>
