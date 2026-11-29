@@ -8,6 +8,9 @@ import java.sql.SQLException;
 import model.Usuario;
 import util.ConnectionFactory;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class UsuarioDAO {
 
     private Connection connection;
@@ -18,49 +21,23 @@ public class UsuarioDAO {
 
     // Função de cadastrar
     public void adiciona(Usuario usuario) {
-        String query = "SELECT ativo FROM criarte.usuario WHERE usuario_id=?";
         String sql = "INSERT INTO criarte.usuario (nome, email, username, senha, sexo, contato, aceita_termos, foto_perfil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        String sql2 = "UPDATE criarte.usuario SET nome=?,email=?, username=?, senha=?, sexo=?, contato=?, aceita_termos=?, foto_perfil=? WHERE id=?";
-        try(PreparedStatement stmtI = connection.prepareStatement(query)) {
-            stmtI.setInt(1, usuario.getId());
-            try(ResultSet rs = stmtI.executeQuery()) {
-                if (rs.next()) {
-                    boolean isAtivo = rs.getBoolean("ativo");
-                    if (!isAtivo) {
-                        try (PreparedStatement stmtUpdate = connection.prepareStatement(sql2)) {
-                            stmtUpdate.setString(1, usuario.getNome());
-                            stmtUpdate.setString(2, usuario.getEmail());
-                            stmtUpdate.setString(3, usuario.getUsername());
-                            stmtUpdate.setString(4, usuario.getSenha());
-                            stmtUpdate.setString(5, usuario.getSexo());
-                            stmtUpdate.setString(6, usuario.getContato());
-                            stmtUpdate.setBoolean(7, usuario.isAceitaTermos());
-                            stmtUpdate.setString(8, usuario.getFotoPerfil());
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
 
-                            stmtUpdate.execute();
-                        }
-                    } else {
-                        throw new RuntimeException("ID ja cadastrado");
-                    }
-                } else {
-                    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-                        stmt.setString(1, usuario.getNome());
-                        stmt.setString(2, usuario.getEmail());
-                        stmt.setString(3, usuario.getUsername());
-                        stmt.setString(4, usuario.getSenha());
-                        stmt.setString(5, usuario.getSexo());
-                        stmt.setString(6, usuario.getContato());
-                        stmt.setBoolean(7, usuario.isAceitaTermos());
-                        stmt.setString(8, usuario.getFotoPerfil());
+            stmt.setString(1, usuario.getNome());
+            stmt.setString(2, usuario.getEmail());
+            stmt.setString(3, usuario.getUsername());
+            stmt.setString(4, usuario.getSenha());
+            stmt.setString(5, usuario.getSexo());
+            stmt.setString(6, usuario.getContato());
+            stmt.setBoolean(7, usuario.isAceitaTermos());
+            stmt.setString(8, usuario.getFotoPerfil());
 
-                        stmt.execute();
-                    }catch (SQLException e) {
-                        throw new RuntimeException("Erro ao inserir: " + e.getMessage());
-                    }
-                }
-            }catch (SQLException e) {
-                throw new RuntimeException("Erro ao inserir: " + e.getMessage());
-            }
+            stmt.execute();
+            stmt.close();
+
+            System.out.println("Usuário inserido com sucesso!");
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao inserir: " + e.getMessage());
         }
@@ -176,5 +153,35 @@ public class UsuarioDAO {
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao remover: " + e.getMessage());
         }
+    }
+
+    public List<Usuario> listarTodos() {
+        String sql = "SELECT * FROM criarte.usuario WHERE ativo = TRUE ORDER BY nome";
+        List<Usuario> usuarios = new ArrayList<>();
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                Usuario usuario = new Usuario();
+                usuario.setId(rs.getInt("id"));
+                usuario.setNome(rs.getString("nome"));
+                usuario.setEmail(rs.getString("email"));
+                usuario.setUsername(rs.getString("username"));
+                usuario.setTipo(rs.getString("tipo"));
+                usuario.setSexo(rs.getString("sexo"));
+                usuario.setContato(rs.getString("contato"));
+                usuario.setFotoPerfil(rs.getString("foto_perfil"));
+                usuarios.add(usuario);
+            }
+
+            rs.close();
+            stmt.close();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao listar usuários: " + e.getMessage());
+        }
+
+        return usuarios;
     }
 }

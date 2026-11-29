@@ -154,34 +154,34 @@ public class LojaDAO {
         return lojas;
     }
 
-public List<Loja> listarPorUsuario(int usuarioId) {
+    public List<Loja> listarPorUsuario(int usuarioId) {
 
-    String sql = "SELECT * FROM criarte.loja "
-            + "WHERE usuario_id = ? AND ativo = TRUE "
-            + "ORDER BY nome";
+        String sql = "SELECT * FROM criarte.loja "
+                + "WHERE usuario_id = ? AND ativo = TRUE "
+                + "ORDER BY nome";
 
-    List<Loja> lojas = new ArrayList<>();
+        List<Loja> lojas = new ArrayList<>();
 
-    try {
-        PreparedStatement stmt = connection.prepareStatement(sql);
-        stmt.setInt(1, usuarioId);
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, usuarioId);
 
-        ResultSet rs = stmt.executeQuery();
+            ResultSet rs = stmt.executeQuery();
 
-        while (rs.next()) {
-            lojas.add(montar(rs));
+            while (rs.next()) {
+                lojas.add(montar(rs));
+            }
+
+            rs.close();
+            stmt.close();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Erro ao listar lojas: " + e.getMessage());
         }
 
-        rs.close();
-        stmt.close();
-
-    } catch (SQLException e) {
-        throw new RuntimeException(
-                "Erro ao listar lojas: " + e.getMessage());
+        return lojas;
     }
-
-    return lojas;
-}
 
     // Monta um objeto Loja
     private Loja montar(ResultSet rs) throws SQLException {
@@ -194,5 +194,23 @@ public List<Loja> listarPorUsuario(int usuarioId) {
         loja.setAtivo(rs.getBoolean("ativo"));
         loja.setCriadoEm(rs.getTimestamp("criado_em"));
         return loja;
+    }
+
+    public List<Loja> listarTodas() {
+        String sql = "SELECT * FROM criarte.loja WHERE ativo = TRUE ORDER BY nome";
+        List<Loja> lojas = new ArrayList<>();
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                lojas.add(montar(rs));
+            }
+            rs.close();
+            stmt.close();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao listar lojas: " + e.getMessage());
+        }
+        return lojas;
     }
 }
