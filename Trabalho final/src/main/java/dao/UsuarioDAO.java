@@ -18,23 +18,49 @@ public class UsuarioDAO {
 
     // Função de cadastrar
     public void adiciona(Usuario usuario) {
+        String query = "SELECT ativo FROM criarte.usuario WHERE usuario_id=?";
         String sql = "INSERT INTO criarte.usuario (nome, email, username, senha, sexo, contato, aceita_termos, foto_perfil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
+        String sql2 = "UPDATE criarte.usuario SET nome=?,email=?, username=?, senha=?, sexo=?, contato=?, aceita_termos=?, foto_perfil=? WHERE id=?";
+        try(PreparedStatement stmtI = connection.prepareStatement(query)) {
+            stmtI.setInt(1, usuario.getId());
+            try(ResultSet rs = stmtI.executeQuery()) {
+                if (rs.next()) {
+                    boolean isAtivo = rs.getBoolean("ativo");
+                    if (!isAtivo) {
+                        try (PreparedStatement stmtUpdate = connection.prepareStatement(sql2)) {
+                            stmtUpdate.setString(1, usuario.getNome());
+                            stmtUpdate.setString(2, usuario.getEmail());
+                            stmtUpdate.setString(3, usuario.getUsername());
+                            stmtUpdate.setString(4, usuario.getSenha());
+                            stmtUpdate.setString(5, usuario.getSexo());
+                            stmtUpdate.setString(6, usuario.getContato());
+                            stmtUpdate.setBoolean(7, usuario.isAceitaTermos());
+                            stmtUpdate.setString(8, usuario.getFotoPerfil());
 
-            stmt.setString(1, usuario.getNome());
-            stmt.setString(2, usuario.getEmail());
-            stmt.setString(3, usuario.getUsername());
-            stmt.setString(4, usuario.getSenha());
-            stmt.setString(5, usuario.getSexo());
-            stmt.setString(6, usuario.getContato());
-            stmt.setBoolean(7, usuario.isAceitaTermos());
-            stmt.setString(8, usuario.getFotoPerfil());
+                            stmtUpdate.execute();
+                        }
+                    } else {
+                        throw new RuntimeException("ID ja cadastrado");
+                    }
+                } else {
+                    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                        stmt.setString(1, usuario.getNome());
+                        stmt.setString(2, usuario.getEmail());
+                        stmt.setString(3, usuario.getUsername());
+                        stmt.setString(4, usuario.getSenha());
+                        stmt.setString(5, usuario.getSexo());
+                        stmt.setString(6, usuario.getContato());
+                        stmt.setBoolean(7, usuario.isAceitaTermos());
+                        stmt.setString(8, usuario.getFotoPerfil());
 
-            stmt.execute();
-            stmt.close();
-
-            System.out.println("Usuário inserido com sucesso!");
+                        stmt.execute();
+                    }catch (SQLException e) {
+                        throw new RuntimeException("Erro ao inserir: " + e.getMessage());
+                    }
+                }
+            }catch (SQLException e) {
+                throw new RuntimeException("Erro ao inserir: " + e.getMessage());
+            }
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao inserir: " + e.getMessage());
         }
