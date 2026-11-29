@@ -8,11 +8,7 @@
             return "";
         }
 
-        return texto.replace("&", "&amp;")
-                    .replace("<", "&lt;")
-                    .replace(">", "&gt;")
-                    .replace("\"", "&quot;")
-                    .replace("'", "&#39;");
+        return texto;
     }
 %>
 
@@ -25,7 +21,11 @@
     GaleriaDAO galeriaDAO = new GaleriaDAO();
     ReceitaDAO receitaDAO = new ReceitaDAO();
 
-    List<Galeria> imagens = galeriaDAO.listarPorUsuario(usuarioLogado);
+    boolean verMinhas = "minhas".equals(request.getParameter("ver"));
+
+    List<Galeria> imagens = admin && !verMinhas
+            ? galeriaDAO.listarTodas()
+            : galeriaDAO.listarPorUsuario(usuarioLogado);
 
     List<Receita> receitas = admin
             ? receitaDAO.listarTodas()
@@ -78,7 +78,14 @@
 
         <section class="perfil-informacoes">
 
-            <h2>Minhas imagens cadastradas</h2>
+            <h2><%= admin && !verMinhas ? "Todas as imagens cadastradas" : "Minhas imagens cadastradas" %></h2>
+
+            <% if (admin) { %>
+                <p class="filtro-visao">
+                    <a href="?ver=todas" class="<%= verMinhas ? "" : "filtro-ativo" %>">Todas</a>
+                    <a href="?ver=minhas" class="<%= verMinhas ? "filtro-ativo" : "" %>">Somente as minhas</a>
+                </p>
+            <% } %>
 
             <% if (imagens.isEmpty()) { %>
 

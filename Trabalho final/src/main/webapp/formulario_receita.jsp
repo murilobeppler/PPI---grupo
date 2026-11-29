@@ -7,11 +7,7 @@
             return "";
         }
 
-        return texto.replace("&", "&amp;")
-                    .replace("<", "&lt;")
-                    .replace(">", "&gt;")
-                    .replace("\"", "&quot;")
-                    .replace("'", "&#39;");
+        return texto;
     }
 %>
 
@@ -23,7 +19,9 @@
 
     ReceitaDAO receitaDAO = new ReceitaDAO();
 
-    List<Receita> receitas = admin
+    boolean verMinhas = "minhas".equals(request.getParameter("ver"));
+
+    List<Receita> receitas = admin && !verMinhas
             ? receitaDAO.listarTodas()
             : receitaDAO.listarPorUsuario(usuarioLogado);
 
@@ -63,7 +61,14 @@
 
         <section class="perfil-informacoes">
 
-            <h2><%= admin ? "Receitas cadastradas" : "Minhas receitas cadastradas" %></h2>
+            <h2><%= admin && !verMinhas ? "Todas as receitas cadastradas" : "Minhas receitas cadastradas" %></h2>
+
+            <% if (admin) { %>
+                <p class="filtro-visao">
+                    <a href="?ver=todas" class="<%= verMinhas ? "" : "filtro-ativo" %>">Todas</a>
+                    <a href="?ver=minhas" class="<%= verMinhas ? "filtro-ativo" : "" %>">Somente as minhas</a>
+                </p>
+            <% } %>
 
             <% if (receitas.isEmpty()) { %>
 

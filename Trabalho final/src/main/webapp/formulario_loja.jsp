@@ -7,11 +7,7 @@
             return "";
         }
 
-        return texto.replace("&", "&amp;")
-                    .replace("<", "&lt;")
-                    .replace(">", "&gt;")
-                    .replace("\"", "&quot;")
-                    .replace("'", "&#39;");
+        return texto;
     }
 %>
 
@@ -23,7 +19,11 @@
 
     LojaDAO lojaDAO = new LojaDAO();
 
-    List<Loja> minhasLojas = lojaDAO.listarPorUsuario(usuarioLogado);
+    boolean verMinhas = "minhas".equals(request.getParameter("ver"));
+
+    List<Loja> minhasLojas = admin && !verMinhas
+            ? lojaDAO.listarTodas()
+            : lojaDAO.listarPorUsuario(usuarioLogado);
 %>
 
 <!doctype html>
@@ -60,7 +60,14 @@
 
         <section class="perfil-informacoes">
 
-            <h2>Minhas lojas cadastradas</h2>
+            <h2><%= admin && !verMinhas ? "Todas as lojas cadastradas" : "Minhas lojas cadastradas" %></h2>
+
+            <% if (admin) { %>
+                <p class="filtro-visao">
+                    <a href="?ver=todas" class="<%= verMinhas ? "" : "filtro-ativo" %>">Todas</a>
+                    <a href="?ver=minhas" class="<%= verMinhas ? "filtro-ativo" : "" %>">Somente as minhas</a>
+                </p>
+            <% } %>
 
             <% if (minhasLojas.isEmpty()) { %>
 
