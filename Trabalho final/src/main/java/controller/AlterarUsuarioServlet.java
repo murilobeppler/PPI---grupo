@@ -63,11 +63,11 @@ public class AlterarUsuarioServlet extends HttpServlet {
             }
 
             if (request.getParameter("nome") != null
-                    && !request.getParameter("nome").isBlank())
+                    && !request.getParameter("nome").trim().isEmpty())
                 usuario.setNome(request.getParameter("nome").trim());
 
             if (request.getParameter("username") != null
-                    && !request.getParameter("username").isBlank())
+                    && !request.getParameter("username").trim().isEmpty())
                 usuario.setUsername(request.getParameter("username").trim());
 
             if (request.getParameter("sexo") != null
@@ -88,7 +88,8 @@ public class AlterarUsuarioServlet extends HttpServlet {
                 usuario.setSenha(SenhaUtil.gerarHash(senha));
             }
 
-            if (request.getParameter("contato") != null)
+            if (request.getParameter("contato") != null
+                 && !request.getParameter("contato").isEmpty())
                 usuario.setContato(request.getParameter("contato"));
 
             javaBeans.UploadBeanSeguro upl =
