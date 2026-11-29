@@ -1,7 +1,6 @@
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
@@ -49,21 +48,17 @@ if (!admin && !galeriaDAO.receitaPertenceAoUsuario(
 }
             List<Galeria> imagens = galeriaDAO.listarPorReceitaId(receitaId);
 
-            response.setContentType("text/html; charset=UTF-8");
-            PrintWriter out = response.getWriter();
-
-            out.println("<html><body><h2>Galeria da Receita ID: " + receitaId + "</h2>");
-            if (!imagens.isEmpty()) {
-                out.println("<ul>");
-                for (Galeria img : imagens) {
-                    out.println("<li>ID da Imagem: " + img.getId() + " | <a href='" + img.getUrlImagem() + "' download>Baixar Imagem</a></li>");
-                }
-                out.println("</ul>");
+            if (imagens.isEmpty()) {
+                request.setAttribute("sucesso", false);
+                request.setAttribute("mensagem", "Nenhuma imagem encontrada para a receita de ID " + receitaId + ".");
             } else {
-                out.println("<p>Nenhuma imagem encontrada para esta receita.</p>");
+                request.setAttribute("sucesso", true);
+                request.setAttribute("imagens", imagens);
+                request.setAttribute("receitaId", receitaId);
+                request.setAttribute("paginaSucesso", "consulta_galeria.jsp");
             }
-            out.println("<a href='formulario_galeria.jsp'>Voltar</a>");
-            out.println("</body></html>");
+            request.setAttribute("voltar", "formulario_galeria.jsp");
+            request.getRequestDispatcher("resultado.jsp").forward(request, response);
         }
     }
 

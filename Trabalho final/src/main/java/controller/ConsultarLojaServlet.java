@@ -1,7 +1,6 @@
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
@@ -34,35 +33,31 @@ public class ConsultarLojaServlet extends HttpServlet {
 
         if (idStr != null && !idStr.isEmpty()) {
             int id = Integer.parseInt(idStr);
-	    Loja loja = lojaDAO.buscarPorId(id);
+	        Loja loja = lojaDAO.buscarPorId(id);
             HttpSession sessao = request.getSession(false);
 
-int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
+            int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
 
-boolean admin = "ADMIN".equals(
-        sessao.getAttribute("usuarioTipo"));
+            boolean admin = "ADMIN".equals(
+                    sessao.getAttribute("usuarioTipo"));
 
-if (loja != null && !admin
-        && loja.getUsuarioId() != usuarioLogado) {
+            if (loja != null && !admin
+                    && loja.getUsuarioId() != usuarioLogado) {
 
-    response.sendError(HttpServletResponse.SC_FORBIDDEN);
-    return;
-}
-
-            response.setContentType("text/html; charset=UTF-8");
-            PrintWriter out = response.getWriter();
-
-            if (loja != null) {
-                out.println("<html><body><h2>Loja Encontrada:</h2>");
-                out.println("<p>Nome: " + loja.getNome() + "</p>");
-                out.println("<p>Descrição: " + loja.getDescricao() + "</p>");
-                if (loja.getFotoPerfil() != null && !loja.getFotoPerfil().isEmpty()) {
-                    out.println("<p><strong>Foto da Loja:</strong> <a href='" + loja.getFotoPerfil() + "' download>Baixar Foto da Loja</a></p>");
-                }
-                out.println("</body></html>");
-            } else {
-                out.println("<h2>Loja não encontrada.</h2>");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
             }
+
+            if (loja == null) {
+                request.setAttribute("sucesso", false);
+                request.setAttribute("mensagem", "Nenhuma loja encontrada com o ID " + id + ".");
+            } else {
+                request.setAttribute("sucesso", true);
+                request.setAttribute("loja", loja);
+                request.setAttribute("paginaSucesso", "consulta_loja.jsp");
+            }
+            request.setAttribute("voltar", "formulario_loja.jsp");
+            request.getRequestDispatcher("resultado.jsp").forward(request, response);
         }
     }
 

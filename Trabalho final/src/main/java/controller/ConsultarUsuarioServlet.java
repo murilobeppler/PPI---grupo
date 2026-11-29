@@ -1,8 +1,6 @@
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.annotation.MultipartConfig;
@@ -38,28 +36,16 @@ public class ConsultarUsuarioServlet extends HttpServlet {
 
             Usuario usuario = usuarioDAO.buscarPorId(id);
 
-            response.setContentType("text/html; charset=UTF-8");
-            PrintWriter out = response.getWriter();
-
-            if (usuario != null) {
-                out.println("<html><head><title>Usuário Encontrado</title></head><body>");
-                out.println("<h2>Dados do Usuário:</h2>");
-                out.println("<p><strong>ID:</strong> " + usuario.getId() + "</p>");
-                out.println("<p><strong>Nome:</strong> " + usuario.getNome() + "</p>");
-                out.println("<p><strong>Email:</strong> " + usuario.getEmail() + "</p>");
-                out.println("<p><strong>Usuário:</strong> " + usuario.getUsername() + "</p>");
-                if (usuario.getFotoPerfil() != null && !usuario.getFotoPerfil().isEmpty()) {
-                    out.println("<p><strong>Foto de Perfil:</strong> <a href='" + usuario.getFotoPerfil() + "' download>Baixar Foto de Perfil</a></p>");
-                }
-                out.println("<br/><a href='formulario_usuario.jsp'>Voltar</a>");
-                out.println("</body></html>");
+            if (usuario == null) {
+                request.setAttribute("sucesso", false);
+                request.setAttribute("mensagem", "Nenhum usuário encontrado com o ID " + id + ".");
             } else {
-                out.println("<html><head><title>Não Encontrado</title></head><body>");
-                out.println("<h2>Usuário não encontrado!</h2>");
-                out.println("<p>O ID " + id + " não consta na base de dados.</p>");
-                out.println("<br/><a href='formulario_usuario.jsp'>Voltar</a>");
-                out.println("</body></html>");
+                request.setAttribute("sucesso", true);
+                request.setAttribute("usuario", usuario);
+                request.setAttribute("paginaSucesso", "consulta_usuario.jsp");
             }
+            request.setAttribute("voltar", "formulario_usuario.jsp");
+            request.getRequestDispatcher("resultado.jsp").forward(request, response);
         } else {
             response.sendRedirect("formulario_usuario.jsp");
         }

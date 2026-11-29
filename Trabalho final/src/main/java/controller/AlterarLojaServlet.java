@@ -75,7 +75,8 @@ public class AlterarLojaServlet extends HttpServlet {
                 response.sendRedirect("formulario_loja.jsp?erro=naoencontrada");
             }
         } catch (Exception e) {
-            response.getWriter().println("Erro: " + e.getMessage());
+            log("Erro ao alterar", e);
+            response.sendRedirect("formulario_loja.jsp?erro=alteracao");
         }
     }
 

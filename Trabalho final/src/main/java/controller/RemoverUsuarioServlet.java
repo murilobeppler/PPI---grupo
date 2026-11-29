@@ -29,14 +29,28 @@ public class RemoverUsuarioServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
         String usuarioIdStr = request.getParameter("usuario_id");
+        
 
         if (usuarioIdStr != null && !usuarioIdStr.isEmpty()) {
-            int id = Integer.parseInt(usuarioIdStr);
+            try {
+                int id = Integer.parseInt(usuarioIdStr);
 
-            usuarioDAO.remove(id);
+                if (usuarioDAO.buscarPorId(id) == null) {
+                    response.sendRedirect("formulario_usuario.jsp?erro=naoencontrado");
+                    return;
+                }
 
-            response.sendRedirect("formulario_usuario.jsp?removida=true");
+                usuarioDAO.remove(id);
+
+                response.sendRedirect("formulario_usuario.jsp?removida=true");
+            } catch (Exception e) {
+                log("Erro ao remover usuário", e);
+                response.sendRedirect("formulario_usuario.jsp?erro=remocao");
+            }
+        } else {
+            response.sendRedirect("formulario_usuario.jsp");
         }
+    
     }
 
     @Override

@@ -1,7 +1,6 @@
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
@@ -33,35 +32,30 @@ public class ConsultarReceitaServlet extends HttpServlet {
 
         if (codigo != null && !codigo.isEmpty()) {
             Receita receita = receitaDAO.buscarPorCodigo(codigo);
-HttpSession sessao = request.getSession(false);
+            HttpSession sessao = request.getSession(false);
 
-int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
+            int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
 
-boolean admin = "ADMIN".equals(
-        sessao.getAttribute("usuarioTipo"));
+            boolean admin = "ADMIN".equals(
+                    sessao.getAttribute("usuarioTipo"));
 
-if (receita != null && !admin
-        && receita.getUsuarioId() != usuarioLogado) {
+            if (receita != null && !admin
+                    && receita.getUsuarioId() != usuarioLogado) {
 
-    response.sendError(HttpServletResponse.SC_FORBIDDEN);
-    return;
-}
-
-            response.setContentType("text/html; charset=UTF-8");
-            PrintWriter out = response.getWriter();
-
-            if (receita != null) {
-                out.println("<html><body><h2>Receita Encontrada:</h2>");
-                out.println("<p>Nome: " + receita.getNome() + "</p>");
-                out.println("<p>Tipo: " + receita.getTipo() + "</p>");
-                out.println("<p>Resumo: " + receita.getResumo() + "</p>");
-                if (receita.getUrlPdf() != null && !receita.getUrlPdf().isEmpty()) {
-                    out.println("<p><strong>PDF da Receita:</strong> <a href='" + receita.getUrlPdf() + "' download>Baixar PDF da Receita</a></p>");
-                }
-                out.println("</body></html>");
-            } else {
-                out.println("<h2>Receita não encontrada com este código.</h2>");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
             }
+
+            if (receita == null) {
+                request.setAttribute("sucesso", false);
+                request.setAttribute("mensagem", "Nenhuma receita encontrada com o código " + codigo + ".");
+            } else {
+                request.setAttribute("sucesso", true);
+                request.setAttribute("receita", receita);
+                request.setAttribute("paginaSucesso", "consulta_receita.jsp");
+            }
+            request.setAttribute("voltar", "formulario_receita.jsp");
+            request.getRequestDispatcher("resultado.jsp").forward(request, response);
         }
     }
 

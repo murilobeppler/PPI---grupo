@@ -31,19 +31,19 @@ public class AlterarGaleriaServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         try {
             int id = Integer.parseInt(request.getParameter("imagem_id"));
-HttpSession sessao = request.getSession(false);
+            HttpSession sessao = request.getSession(false);
 
-int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
+            int usuarioLogado = (Integer) sessao.getAttribute("usuarioId");
 
-boolean admin = "ADMIN".equals(
-        sessao.getAttribute("usuarioTipo"));
+            boolean admin = "ADMIN".equals(
+                    sessao.getAttribute("usuarioTipo"));
 
-if (!admin && !galeriaDAO.imagemPertenceAoUsuario(
-        id, usuarioLogado)) {
+            if (!admin && !galeriaDAO.imagemPertenceAoUsuario(
+                    id, usuarioLogado)) {
 
-    response.sendError(HttpServletResponse.SC_FORBIDDEN);
-    return;
-}
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
             String novaUrl = null;
 
             javaBeans.UploadBeanSeguro upl = new javaBeans.UploadBeanSeguro();
@@ -59,7 +59,8 @@ if (!admin && !galeriaDAO.imagemPertenceAoUsuario(
 
             response.sendRedirect("formulario_galeria.jsp?alterada=true");
         } catch (Exception e) {
-            response.getWriter().println("Erro: " + e.getMessage());
+            log("Erro ao alterar", e);
+            response.sendRedirect("formulario_galeria.jsp?erro=alteracao");
         }
     }
 
