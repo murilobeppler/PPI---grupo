@@ -1,18 +1,3 @@
--- =====================================================================
--- CriArte - DADOS COMPLETOS (todos os usuarios, lojas, receitas e galeria)
--- Use para ter na sua maquina o mesmo banco da apresentacao.
---
--- COMO USAR (MySQL Workbench):
---   1) Rode o banco_dados/tabelas.sql (cria o banco criarte vazio).
---   2) Rode este arquivo inteiro.
---   3) Copie TODOS os arquivos da pasta "arquivos" (ao lado deste .sql) para
---      a pasta <Tomcat>\criarte_uploads  (ex.: C:\Tomcat9\criarte_uploads).
---      Sem isso, fotos e PDFs aparecem quebrados.
---
--- ATENCAO: apaga os dados das 4 tabelas antes de inserir.
--- Senha de todas as contas: 1234
--- =====================================================================
-
 USE criarte;
 SET NAMES utf8mb4;
 SET SQL_SAFE_UPDATES = 0;   -- o Workbench bloqueia DELETE sem WHERE no "safe mode"
@@ -32,12 +17,12 @@ ALTER TABLE usuario AUTO_INCREMENT = 1;
 -- ---------------------------------------------------------------------
 -- 1) USUARIOS
 -- ---------------------------------------------------------------------
-INSERT INTO usuario (id, nome, username, email, senha, foto_perfil, sexo, contato, aceita_termos, ativo, criado_em) VALUES
-(1, 'Ayato', 'ayato', 'ayato@criarte.com', '$2a$12$XfjaWpG8cpEUH/ZEAqYnbONbJMflARkK8lciEZJzR2RUFGkVSJVoy', 'uploads/1795787646644_Ayato.jpg', 'Prefiro não informar', '34999990001', TRUE, TRUE, '2026-11-27 10:54:06'),
-(2, 'Erick', 'erick', 'erick@criarte.com', '$2a$12$ZSnrwxvX7g2CpMctBcJu4ecGGqppqZqtvq5WwOeVg4oml3.aEo.12', 'uploads/1795787696279_Erick.jpeg', 'Prefiro não informar', '34999990002', TRUE, TRUE, '2026-11-27 10:54:56'),
-(3, 'Luis Felipe', 'luisfelipe', 'luisfelipe@criarte.com', '$2a$12$.bfhASG/CjgBy/ZcSaWz7.2h2KxkCPb.ePZoHeOCXBzuHB32CsAk6', 'uploads/1795787735240_Luis_Felipe.jpg', 'Prefiro não informar', '34999990003', TRUE, TRUE, '2026-11-27 10:55:35'),
-(4, 'Maria Rita', 'mariarita', 'mariarita@criarte.com', '$2a$12$AZMo.vzbZhgNLPEMLU5eHOXWVisYThIkb/mxdJG2bdiJx4VDjwCui', 'uploads/1795787792439_Maria_Rita.jpeg', 'Feminino', '34999990004', TRUE, TRUE, '2026-11-27 10:56:32'),
-(5, 'Murilo', 'murilo', 'murilo@criarte.com', '$2a$12$tbfg/oocXjlktCzitnIe2OxliS8LfHAOu.h6FedbYd0d3QEojojui', 'uploads/1795787827430_Murilo.jpg', 'Masculino', '34999990005', TRUE, TRUE, '2026-11-27 10:57:07');
+INSERT INTO usuario (id, nome, username, email, senha, tipo, foto_perfil, sexo, contato, aceita_termos, ativo, criado_em) VALUES
+(1, 'Ayato', 'ayato', 'ayato@criarte.com', '$2a$12$XfjaWpG8cpEUH/ZEAqYnbONbJMflARkK8lciEZJzR2RUFGkVSJVoy', 'ADMIN', 'uploads/1795787646644_Ayato.jpg', 'Prefiro não informar', '34999990001', TRUE, TRUE, '2026-11-27 10:54:06'),
+(2, 'Erick', 'erick', 'erick@criarte.com', '$2a$12$ZSnrwxvX7g2CpMctBcJu4ecGGqppqZqtvq5WwOeVg4oml3.aEo.12', 'USUARIO', 'uploads/1795787696279_Erick.jpeg', 'Prefiro não informar', '34999990002', TRUE, TRUE, '2026-11-27 10:54:56'),
+(3, 'Luis Felipe', 'luisfelipe', 'luisfelipe@criarte.com', '$2a$12$.bfhASG/CjgBy/ZcSaWz7.2h2KxkCPb.ePZoHeOCXBzuHB32CsAk6', 'USUARIO', 'uploads/1795787735240_Luis_Felipe.jpg', 'Prefiro não informar', '34999990003', TRUE, TRUE, '2026-11-27 10:55:35'),
+(4, 'Maria Rita', 'mariarita', 'mariarita@criarte.com', '$2a$12$AZMo.vzbZhgNLPEMLU5eHOXWVisYThIkb/mxdJG2bdiJx4VDjwCui', 'USUARIO', 'uploads/1795787792439_Maria_Rita.jpeg', 'Feminino', '34999990004', TRUE, TRUE, '2026-11-27 10:56:32'),
+(5, 'Murilo', 'murilo', 'murilo@criarte.com', '$2a$12$tbfg/oocXjlktCzitnIe2OxliS8LfHAOu.h6FedbYd0d3QEojojui', 'USUARIO', 'uploads/1795787827430_Murilo.jpg', 'Masculino', '34999990005', TRUE, TRUE, '2026-11-27 10:57:07');
 
 -- ---------------------------------------------------------------------
 -- 2) LOJAS (1:1 com usuario)
@@ -120,10 +105,6 @@ INSERT INTO galeria (receita_id, url_imagem) VALUES
 (@portacopos, 'uploads/receita16_portacopos_2_anel.png'),
 (@portacopos, 'uploads/receita16_portacopos_3_pronto.png'),
 (@chaveiro,   'uploads/receita17_chaveiro_pronto.png');
-
-UPDATE criarte.usuario
-SET tipo = 'ADMIN'
-WHERE username = 'ayato';
 
 SET SQL_SAFE_UPDATES = 1;
 

@@ -74,7 +74,7 @@
 
             <div class="cadastro-termos">
                 <input type="checkbox" name="aceita_termos"
-                       id="aceita_termos" required>
+                       id="aceita_termos" checked required>
                 <label for="aceita_termos">
                     Aceito os termos de uso do CriArte.
                 </label>
